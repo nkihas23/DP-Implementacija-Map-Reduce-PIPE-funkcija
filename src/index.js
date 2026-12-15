@@ -1,6 +1,11 @@
-import { reduce } from "./functional/reduce.js";
+import { pipe } from "./functional/pipe.js";
 
-const numbers = [1, 2, 3, 4, 5];
-const total = reduce((acc, x) => acc + x, 0, numbers);
+const calculate = pipe(
+    x => x + 1,
+    x => x * 2,
+    x => x - 3
+);
 
-console.log(total); // 15
+console.log(calculate(5)); // 9
+
+console.log(pipe()(5)); // 5
