@@ -1,0 +1,22 @@
+{
+  "name": "projekt",
+  "version": "1.0.0",
+  "description": "\"# DP-Implementacija-Map-Reduce-PIPE-funkcija\"",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nkihas23/DP-Implementacija-Map-Reduce-PIPE-funkcija.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/nkihas23/DP-Implementacija-Map-Reduce-PIPE-funkcija/issues"
+  },
+  "homepage": "https://github.com/nkihas23/DP-Implementacija-Map-Reduce-PIPE-funkcija#readme"
+}
