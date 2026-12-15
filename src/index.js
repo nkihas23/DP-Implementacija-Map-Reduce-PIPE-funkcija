@@ -1,11 +1,11 @@
-import { pipe } from "./functional/pipe.js";
+import {loadData} from "./utils/loadData.js";
 
-const calculate = pipe(
-    x => x + 1,
-    x => x * 2,
-    x => x - 3
-);
+try{
+    const players = await loadData();
 
-console.log(calculate(5)); // 9
-
-console.log(pipe()(5)); // 5
+    console.log("Broj učitanih igrača:", players.length);
+    console.log("Prvi igrač:", players[0]);
+} catch(error){
+    console.error("Greška prilikom učitavanja podataka:", error.message);
+    process.exitCode = 1;
+}
