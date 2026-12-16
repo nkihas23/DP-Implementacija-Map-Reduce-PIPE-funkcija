@@ -1,4 +1,5 @@
 import { analyzePlayers } from "./analysis/playerAnalysis.js";
+import { calculateDerivedStats } from "./analysis/playerTransformation.js";
 import {loadData} from "./utils/loadData.js";
 import { validatePlayers } from "./utils/validatePlayers.js";
 
@@ -22,6 +23,8 @@ try{
             `(${team.topScorer.ppg} PPG)`
         );
     }
+
+    console.log(calculateDerivedStats(players));
 } catch(error){
     console.error("Greška", error.message);
     process.exitCode = 1;
