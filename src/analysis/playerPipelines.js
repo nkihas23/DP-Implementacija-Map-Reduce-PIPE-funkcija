@@ -17,8 +17,8 @@ function calculateScoringAverages(players){
 
     return {
         playerCount: players.length,
-        averagePpg: players.length > 0 ? roundToOne(totals.ppg / players.length) : null,
-        averageTsPct: players.length > 0 ? roundToOne(totals.ts / players.length) : null
+        averagePpg: players.length > 0 ? totals.ppg / players.length : null,
+        averageTsPct: players.length > 0 ? totals.ts / players.length : null
     }
 }
 
@@ -100,9 +100,9 @@ export function findHiddenTalents(players){
                 gamesPlayed: player.gamesPlayed,
                 mpg: player.mpg,
                 ppg: player.ppg,
-                pointsPer36: roundToOne(player.ppg / player.mpg * 36),
-                reboundsPer36: roundToOne(player.rpg / player.mpg * 36),
-                assistsPer36: roundToOne(player.apg / player.mpg * 36),
+                pointsPer36: player.ppg / player.mpg * 36,
+                reboundsPer36: player.rpg / player.mpg * 36,
+                assistsPer36: player.apg / player.mpg * 36,
             }),
             data
         ),

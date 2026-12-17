@@ -21,10 +21,10 @@ export function calculateDerivedStats(players){
         team: player.team,
 
         estimatedTotalMinutes: player.mpg * player.gamesPlayed,
-        pointesPer36: player.mpg > 0 ? roundToOne(player.ppg / player.mpg * 36) : null,
+        pointsPer36: player.mpg > 0 ? roundToOne(player.ppg / player.mpg * 36) : null,
         reboundsPer36: player.mpg > 0 ? roundToOne(player.rpg / player.mpg * 36) : null,
         assistsPer36: player.mpg > 0 ? roundToOne(player.apg / player.mpg * 36) : null,
-        threePointsAttemptShare: player.fgaPg > 0 ? roundToOne(player.threePaPg / player.fgaPg) : null,
-        stealsAndPointesPerGame: roundToOne(player.spg + player.bpg)
+        threePointAttemptPct: player.fgaPg > 0 ? roundToOne(player.threePaPg / player.fgaPg * 100) : null,
+        stealsAndBlocksPerGame: roundToOne(player.spg + player.bpg)
     }), players)
 }
