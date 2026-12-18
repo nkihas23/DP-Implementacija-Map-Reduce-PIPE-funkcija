@@ -31,23 +31,22 @@
 % Prva tri prazna poglavlja zamijeniti odgovarajucim tekstom iz chata.
 \chapter{Uvod}
 \label{ch:uvod}
-Analiza podataka o košarkašima i igračima uključuje postupke izdavajanje statistika, filtriranje igrača, računanje prosjeka i uspoređivanje rezultata. Iako se pojedine analize razlikuju prema cilju, čest ose temelje na istin obrascima obrade nizova. 
-Tema ovog projekta jest vlastita implementacija funckija \texttt{map}, \texttt{reduce} i \texttt{pipe} u JavaScriptu te prikaz njihove primjen nad stvarnim podacima. JavaScript podržava funkcije kao vrijednosti koje se mogu pridružiti varijablama, proslijediti drugim funkcijama i vratiti kao razultat. Ta svojstva omogućuju pisanje funkcija višeg reda i primjenu funkcijskog stila programiranja \cite{mdnFunctions}. 
+Analiza podataka o košarkašima i igračima uključuje postupke izdvajanje statistike, filtriranje igrača, računanje prosjeka i uspoređivanje rezultata. Iako se pojedine analize razlikuju prema cilju, čest ose temelje na istim obrascima obrade nizova. 
+Tema ovog projekta jest vlastita implementacija funkcija \texttt{map}, \texttt{reduce} i \texttt{pipe} u JavaScriptu te prikaz njihove primjene nad stvarnim podacima. JavaScript podržava funkcije kao vrijednosti koje se mogu pridružiti varijablama, proslijediti drugim funkcijama i vratiti kao rezultat. Ta svojstva omogućuju pisanje funkcija višeg reda i primjenu funkcijskog stila programiranja \cite{mdnFunctions}. 
 
-Ovaj projekt sam odabrao zato što me od ponuđenih projekata najviše zanima rad u JavaScriptu te ga prije nisam koristio za detaljniju obradu podataka te sam u ovom projektu vidio priliku za to. Implementacijom vlastitih algoritama planirao sam detaljnije shvatiti rad osnovnih funkcija u JavaScriptu za rad s nizovima, odnosno obrađivanje elemenata niza, prenijes akumulatora iz jedne iteracije u drugu te povezivanje više funkcija u jedno kohenrentnu cijelinu.
-Cilj projekta mi je bio oblikovati malu funkcijsku biblioteku čije se osnovne operacije implementiraju bez korištenja ugrađenih funckija za istu svrhu. Biblioteke se zatim primijenjuju na podatke o NBA igračima iz regularne sezone 2024./25. Podaci su izvađeni iz javne arhive odgovora sustava NBA Stats, a pripremljeni su u JSON obliku \cite{nbaDataArchive}. Njihovom obradom prikazuju se transofmracije statistika, agregacije, grupiranje i postupci klasifikacije igrača.
+Ovaj projekt sam odabrao zato što me od ponuđenih projekata najviše zanima rad u JavaScriptu te ga prije nisam koristio za detaljniju obradu podataka te sam u ovom projektu vidio priliku za to. Implementacijom vlastitih algoritama planirao sam detaljnije shvatiti rad osnovnih funkcija u JavaScriptu za rad s nizovima, odnosno obrađivanje elemenata niza, prijenosa akumulatora iz jedne iteracije u drugu te povezivanje više funkcija u jedno koherentnu cjelinu.
+Cilj projekta mi je bio oblikovati malu funkcijsku biblioteku čije se osnovne operacije implementiraju bez korištenja ugrađenih funkcija za istu svrhu. Biblioteke se zatim primjenjuju na podatke o NBA igračima iz regularne sezone 2024./25. Podaci su izvađeni iz javne arhive odgovora sustava NBA Stats, a pripremljeni su u JSON obliku \cite{nbaDataArchive}. Njihovom obradom prikazuju se transformacije statistika, agregacije, grupiranje i postupci klasifikacije igrača.
 
-Teorijski dio rada objašnjava funkcije višeg reda, čistoću funkcija, redukciju i komponziciju. Matematičkim definicijama opisuje se ponašanje glavnih operacija. Kritički osvrt razmatra njihovu praktičnu primjenjivost, troškove obrade i ogrničenja interpretacije rezultata.
+Teorijski dio rada objašnjava funkcije višeg reda, čistoću funkcija, redukciju i kompoziciju. Matematičkim definicijama opisuje se ponašanje glavnih operacija. Kritički osvrt razmatra njihovu praktičnu primjenjivost, troškove obrade i ograničenja interpretacije rezultata.
 
 \chapter{Teorijske osnove i formalizam}
 \label{ch:teorija}
 \section{Imperativni i funkcijski pristup}
-Imperativni pristup opisuje sliejd naredbi kojima se mijenja stanje programa. Kod obrade niza to najčešće uključuje petlju, indeks trenutačnog elementa i varijbale u kojima se čuvaju međurezultati. Takav zapis omogućuje izravnu kontrolu nad redolsiejdom izvršavanja i načniom pohrane razultata.
+Imperativni pristup opisuje slijed naredbi kojima se mijenja stanje programa. Kod obrade niza to najčešće uključuje petlju, indeks trenutačnog elementa i varijable u kojima se čuvaju međurezultati. Takav zapis omogućuje izravnu kontrolu nad redoslijedom izvršavanja i načinom pohrane rezultata.
 
-Funkcijski pristup oblikuje obradu primjenom i povezivanjem funkcija. Ponavljajuči obrasci, kao što su transformacija svkog elementa ili zbrajanje vrijednosti, izdvajaju se u općenite operacije. U radu o funkcijskom programiranju Hughes povezuje funkcije višeg reda i lijeno vrednovanje s mogućnošći modularnog oblikovanja programa \cite{hughes1989functional}. U ovom se projektu primjenjuju funkcije višeg reda i kompozicija, dok se obrada nizova izvršava neposredno bez uvođenja lijenog vrednovanja.
+Funkcijski pristup oblikuje obradu primjenom i povezivanjem funkcija. Ponavljajući obrasci, kao što su transformacija svakog elementa ili zbrajanje vrijednosti, izdvajaju se u općenite operacije. U radu o funkcijskom programiranju Hughes povezuje funkcije višeg reda i lijeno vrednovanje s mogućnošću modularnog oblikovanja programa \cite{hughes1989functional}. U ovom se projektu primjenjuju funkcije višeg reda i kompozicija, dok se obrada nizova izvršava neposredno bez uvođenja lijenog vrednovanja.
 
-
-JavaScript omogućuje kombiniranje pristupa. Unutrašnjost vlasitite funckije \texttt{map} može biti napisana pomoću petlje, dok se njezina primjena opisuje prosljeđivanjem funkcije koja određuje transformaciju. Imperativna implementacija tako postaje dio sučelja kojim se izražava funkcijska obrada podataka.
+JavaScript omogućuje kombiniranje pristupa. Unutrašnjost vlastite funkcije \texttt{map} može biti napisana pomoću petlje, dok se njezina primjena opisuje prosljeđivanjem funkcije koja određuje transformaciju. Imperativna implementacija tako postaje dio sučelja kojim se izražava funkcijska obrada podataka.
 
 \section{funkcije višeg reda i lambda izrazi}
 Funkcija višeg reda prima drugu funkciju kao argument ili vraća funkciju kao rezultat. Funkcije \texttt{map} i \texttt{reduce} primaju funkciju koja određuje obradu elementa, dok \texttt{pipe} prima više funkcija i vraća novu funkciju.
@@ -66,7 +65,7 @@ U JavaScriptu odgovarajuća anonimna funkcija može se zapisati kao \texttt{x =>
 U nastavku se oznakom $[A]$ označava konačan niz elemenata tipa $A$. Oznaka $A \rightarrow B$ predstavlja funkciju koja prima element iz skupa $A$ i vraća element iz skupa $B$. Matematički tipovi služe opisu očekivanih ulaza i izlaza; JavaScript njihovu usklađenost ne provjerava statički.
 
 \section{Čiste funkcije i promjene podataka}
-Čista funkcija za iste ulazne vrijednosti daje isti rezultat i nema izvana vidljive popratne učinke. Primjer takve funkcije je množenje ulaznog broja konstantnom. Čistoća olakšava razumijevanje i provjeravanje funkcije jer je njezino ponašanje vezano uz ulazne podatke. U aplikaciji se zato izračuni mogu odvojiti od prikaza rezultata. analitička funkcija vraća podatke, a korisničko sučelje odlučuje kako će ih prikazati.
+Čista funkcija za iste ulazne vrijednosti daje isti rezultat i nema izvana vidljive popratne učinke. Primjer takve funkcije je množenje ulaznog broja konstantnom. Čistoća olakšava razumijevanje i provjeravanje funkcije jer je njezino ponašanje vezano uz ulazne podatke. U aplikaciji se zato izračuni mogu odvojiti od prikaza rezultata. Analitička funkcija vraća podatke, a korisničko sučelje odlučuje kako će ih prikazati.
 
 Promjena lokalnog akumulatora ne mora narušiti takvo ponašanje. Na primjer funkcija može napraviti novi niz ili dodati rezultate u njega pod uvjetom da pritom ne mijenja ulazne podatke niti izlaže međustanja pozivatelju.
 
@@ -103,7 +102,7 @@ Primjer transformacije brojeva je:
 Kod NBA podataka element niza predstavlja objekt igrača. Transformacija može izdvojiti njegovo ime, oblikovati objekt s osnovnim statistikama ili izračunati dodatni pokazatelj. Broj elemenata pritom ostaje jednak broju elemenata ulaznog niza.
 
 \section{Funkcija reduce}
-Funkcija \texttt{reduce} obrađuje niz uz pomoću akumulatora. Rezultat obrade prethodnog elementa postaje ulaz sljedećeg koraka. Rezultat može biti broj, tekst, objekt ili druga struktura podataka. Ugrađena funkcija JavaScriptova metoda također obrađuje elemente redom i prenosi akumulator između poziva funkcije \cite{mdnReduce}.
+Funkcija \texttt{reduce} obrađuje niz uz pomoć akumulatora. Rezultat obrade prethodnog elementa postaje ulaz sljedećeg koraka. Rezultat može biti broj, tekst, objekt ili druga struktura podataka. Ugrađena funkcija JavaScriptova metoda također obrađuje elemente redom i prenosi akumulator između poziva funkcije \cite{mdnReduce}.
 
 U projektu se početna vrijednost uvijek izričito prosljeđuje.
 Sučelje je:
@@ -193,10 +192,29 @@ Funkcija \texttt{groupBy} koristi strukturu koja povezuje ključ grupe s nizom n
 
 Redukcija se može koristiti i za pronalaženje maksimuma. Akumulator tada čuva trenutačno odabrani element koji se uspoređuje sa svakim sljedećim. Time se za traženje jednog vodećeg igrača izbjegava potreba za sortiranjem cijelog niza.
 
-Ove izvedene funkcije prikazuju kako ista funkcija višeg refa može obuhvatiti različite obrasce obrade primjenom početnog akumulatora i funkcije koja ga ažurira.
+Ove izvedene funkcije prikazuju kako ista funkcija višeg reda može obuhvatiti različite obrasce obrade primjenom početnog akumulatora i funkcije koja ga ažurira.
 
 \chapter{Kritički osvrt}
 \label{ch:kriticki-osvrt}
+
+\section{Praktična primjena i održavanje}
+Vlastite implementacije funkcija \texttt{map}, \texttt{reduce}, \texttt{pipe} omogućavaju obradu NBA statistika kroz više povezanih analiza. Funkcija \texttt{map} koristi se za preračunavanje statistika na 36 minuta, \texttt{reduce} za računanje zbrojeva i prosjeka, a \texttt{pipe} za povezivanje filtriranja, transformacije i rangiranja. 
+
+Takva podjela olakšava izmjene analize. Na primjer promjena minimalnog broja utakmica ne zahtijeva izmjenu izračuna poena na 36 minuta. Isto tako promjena kriterija rangiranja ne utječe na učitavanje podataka. Funkcije višeg reda omogućuju izdvajanje zajedničkih obrazaca obrade, što odgovara ulozi koju Hughes ističe u modularnom oblikovanju programa \cite{hughes1989functional}.
+
+Biblioteka nije vezana uz košarkašku domenu, nego je za primjenu na drugu domenu potrebno prilagoditi proslijeđene funkcije. Zbrajanje poena u jednoj sezoni može se zamijeniti ukupnim iznosom prodaje, a grupiranje prema klubu grupiranjem prema kategoriji proizvoda.
+
+\section{Troškovi obrade i ograničenja implementacije}
+Funkcijski zapis može zahtijevati više prolazaka kroz podatke. Postupak koji redom koristi \texttt{filter}, \texttt{map} i \texttt{reduce} zasebno izvršava svaku operaciju. Funkcija \texttt{pipe} određuje njihov redoslijed, ali ih ne spaja automatski u jedan prolazak.
+
+Ako je obrada jednog elementa konstantnog troška, svaka od navedenih operacija ima linearno vrijeme izvršavanja. Fiksan broj takvih prolazaka zadržava ukupnu složenost $O(n)$, ali može povećati stvarno vrijeme obrade. Funkcije \texttt{filter} i \texttt{map} stvaraju nove nizove, što povećava i potrebu za memorijom. Odgovarajuća imperativna petlja ponekad može isti izračun provesti u jednom prolasku, bez međunizova.
+
+Ograničenje biblioteke predstavlja i njezin opseg. Implementirane funkcije namijenjene su običnim nizovima i dogovorenim potpisima povratnih funkcija. One ne pokrivaju sva ponašanja ugrađenih JavaScriptovih metoda, poput obrade rijetkih nizova i prosljeđivanja dodatnih argumenata povratnoj funkciji \cite{mdnMap}.
+
+Pouzdanost također ovisi o validaciji podataka i proslijeđenim funkcijama. Pogrešno ime polja može uzrokovati rezultat \texttt{NaN}, dok povratna funkcija koja mijenja ulazne objekte može narušiti očekivanje da analiza ostavlja izvorne podatke nepromijenjenima. Uz testove osnovnih operacija zato treba provjeravati i konkretne analize.
+
+\section{Ograničenja interpretacije rezultata}
+Rezultati analize ovise o odabranim podacima i pragovima filtriranja pa promjena kriterija može utjecati na poredak i klasifikaciju igrača. Dobivene skupine zato predstavljaju usporedbu unutar odabranog skupa, a ne konačnu procjenu kvalitete igrača. Jednako tako preračunavanje statistike na 36 minuta olakšava usporedbu različitih minutaža, ali ne jamči isti učinak za igrače koji su dulje na terenu. Pri tumačenju također treba uzeti u obzir i da pojedinačni pokazatelji, poput ukradenih lopti i blokada obuhvaćaju samo dio igračevog doprinosa.
 
 \chapter{Opis implementacije}
 \label{ch:implementacija}
