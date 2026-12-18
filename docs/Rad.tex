@@ -1,78 +1,23 @@
-\documentclass[]{foi} 
-% zakomentirati za pisanje rada na engleskom jeziku
-% comment the above line if writing in English
-
-% \documentclass[english]{foi} 
-% odkomentirati za pisanje rada na engleskom jeziku
-% uncomment the above line if writing in English
+\documentclass[]{foi}
 
 \usepackage[utf8]{inputenc}
 \usepackage{lipsum}
 
-\vrstaRada{\diplomski}
-% \zavrsni ili \diplomski ili \seminar ili \projekt
-% type of the paper:
-% \seminar is a seminar/term paper
-% \projekt is a project
+\vrstaRada{\projekt}
 
-\title{Naslov rada -- \LaTeX\ Predložak}
-\predmet{}
-% ostaviti prazno ako \vrstaRada nije \projekt ili \seminar
-% \predmetBP ili \predmetDP ili \predmetTBP ili \predmetVAS ili \predmetUUI
-% leave it empty if \vrstaRada is not a \projekt or \seminar
-% \predmetBP - Databases 1
-% \predmetVAS - Multiagent Systems
+\title{Vlastita implementacija map, reduce i pipe funkcija u imperativnom programskom jeziku JavaScript-u bez korištenja gotovih modula i postojećih funkcija za istu svrhu te prikaz korištenja nad proizvoljnim skupom podataka}
+\predmet{Deklarativno programiranje}
 
-\author{Barica} 
-% ime i prezime studenta/studentice
-% name and surname of the author
-\spolStudenta{\zensko} 
-% \zensko ili \musko
-% student's gender for grammar purposes: \zensko = F or \musko = M
-
-\mentor{Bogdan Okreša Đurić}
-% ime i prezime mentora
-% name and surname of the mentor
-\spolMentora{\musko} 
-% \zensko ili \musko
-% mentor's gender: \zensko = F or \musko = M
-\titulaProfesora{doc.~dr.~sc.}
-% HR: dr. sc.  / doc. dr. sc. / izv. prof. dr. sc. / prof. dr. sc. 
-% mentor's title:
-% EN: -prazno- / Asst. Prof.  / Assoc. Prof.       / Full Prof.
-
-\godina{2026}
-\mjesec{rujan}
-% mjesec obrane rada ili projekta
-% year and month of the presentation of the project or paper
-
-\indeks{35918/07-R}
-% broj indeksa ili JMBAG
-% author's ID
-
-\smjer{Informacijski i poslovni sustavi}
-% (ili:
-%     Informacijski sustavi, 
-%     Poslovni sustavi, 
-%     Ekonomika poduzetništva, 
-%     Primjena informacijske tehnologije u poslovanju, 
-%     Informacijsko i programsko inženjerstvo, 
-%     Baze podataka i baze znanja, 
-%     Organizacija poslovnih sustava, 
-%     Informatika u obrazovanju
-% )
-% study programme; please enter "Erasmus" for incoming exchange students
+\author{Nikola Kihas} 
+\spolStudenta{\musko} 
 
 
-\sazetak{Opsega od 100 do 300 riječi. Sažetak upućuje na temu rada, ukratko se iznosi čime se rad bavi, teorijsko-metodološka polazišta, glavne teze i smjer rada te zaključci.}
-% abstract of 100 to 300 words.
+\godina{2027}
+\mjesec{siječanj}
 
-\kljucneRijeci{riječ; riječ; ...riječ; Obuhvaća $7\pm2$ ključna pojma koji su glavni predmet rasprave u radu.}
-% keywords including 7 +/- 2 syntagms
+\indeks{0016165847}
 
-\acrodef{VAS}{višeagentni sustav}
-
-
+\smjer{Baze podataka i baze znanja}
 
 \begin{document}
 
@@ -84,316 +29,180 @@
 \pagestyle{plain}
 
 
-
 \chapter{Uvod}
+\label{ch:uvod}
+Analiza podataka o košarkašima i igračima uključuje postupke izdavajanje statistika, filtriranje igrača, računanje prosjeka i uspoređivanje rezultata. Iako se pojedine analize razlikuju prema cilju, čest ose temelje na istin obrascima obrade nizova. 
 
-Završni ili diplomski rad studenta/studentice je konačni rezultat uloženog napora u završetak studija. Obranom završnog ili diplomskog rada student/studentica stječe prava i obveze koje proizlaze iz završetka akademskog obrazovanja. S ciljem osiguranja potpore studentima pri pisanju završnog/diplomskog rada, izrađen je ovaj predložak oblikovanja samog rada.
+Tema ovog projekta jest vlastita implementacija funckija \texttt{map}, \texttt{reduce} i \texttt{pipe} u JavaScriptu te prikaz njihove primjen nad stvarnim podacima. JavaScript podržava funkcije kao vrijednosti koje se mogu pridružiti varijablama, proslijediti drugim funkcijama i vratiti kao razultat. Ta svojstva omogućuju pisanje funkcija višeg reda i primjenu funkcijskog stila programiranja . %\cite{mdnFunctions}
 
-Načelna napomena o strukturi rada jest da se nazivi i struktura poglavlja obavezno definiraju u dogovoru s mentorom/mentoricom. Sadržajna preporuka je da u uvodu treba opisati što je tema završnog/diplomskog rada, zašto je tema značajna te koja je motivacija studenta/ studentice za odabir teme \cite{oraictolic2011AkademskoPismoStrategije}.
+Ovaj projekt sam odabrao zato što me od ponuđenih projekata najviše zanima rad u JavaScriptu te ga prije nisam koristio za detaljniju obradu podataka te sam u ovom projektu vidio priliku za to. Implementacijom vlastitih algoritama planirao sam detaljnije shvatiti rad osnovnih funkcija u JavaScriptu za rad s nizovima, odnosno obrađivanje elemenata niza, prenijes akumulatora iz jedne iteracije u drugu te povezivanje više funkcija u jedno kohenrentnu cijelinu.
 
+Cilj projekta mi je bio oblikovati malu funkcijsku biblioteku čije se osnovne operacije implementiraju bez korištenja ugrađenih funckija za istu svrhu. Biblioteke se zatim primijenjuju na podatke o NBA igračima iz regularne sezone 2024./25. Podaci su izvađeni iz javne arhive odgovora sustava NBA Stats, a pripremljeni su u JSON obliku || . Njihovom obradom prikazuju se transofmracije statistika, agregacije, grupiranje i postupci klasifikacije igrača.
+%\cite{nbaDataArchive}
+Teorijski dio rada objašnjava funkcije višeg reda, čistoću funkcija, redukciju i komponziciju. Matematičkim definicijama opisuje se ponašanje glavnih operacija. Kritički osvrt razmatra njihovu praktičnu primjenjivost, troškove obrade i ogrničenja interpretacije rezultata.
 
+\chapter{Teorijske osnove i formalizam}
+\label{ch:teorija}
 
-\chapter{Metode i tehnike rada}
+\section{Imperativni i funkcijski pristup}
+Imperativni pristup opisuje sliejd naredbi kojima se mijenja stanje programa. Kod obrade niza to najčešće uključuje petlju, indeks trenutačnog elementa i varijbale u kojima se čuvaju međurezultati. Takav zapis omogućuje izravnu kontrolu nad redolsiejdom izvršavanja i načniom pohrane razultata.
 
-U ovom poglavlju treba opisati koje će metode i tehnike biti korištene pri razradi teme, kako su provedene istraživačke aktivnosti, koji su programski alati ili aplikacije korišteni.
+Funkcijski pristup oblikuje obradu primjenom i povezivanjem funkcija. Ponavljajuči obrasci, kao što su transformacija svkog elementa ili zbrajanje vrijednosti, izdvajaju se u općenite operacije. U radu o funkcijskom programiranju Hughes povezuje funkcije višeg reda i lijeno vrednovanje s mogućnošći modularnog oblikovanja programa ||. U ovom se projektu primjenjuju funkcije višeg reda i kompozicija, dok se obrada nizova izvršava neposredno bez uvođenja lijenog vrednovanja.
+%\cite{hughes1989functional}
 
-\lipsum[1-2]
+JavaScript omogućuje kombiniranje pristupa. Unutrašnjost vlasitite funckije \texttt{map} može biti napisana pomoću petlje, dok se njezina primjena opisuje prosljeđivanjem funkcije koja određuje transformaciju. Imperativna implementacija tako postaje dio sučelja kojim se izražava funkcijska obrada podataka.
 
+\section{funkcije višeg reda i lambda izrazi}
+Funkcija višeg reda prima drugu funkciju kao argument ili vraća funkciju kao rezultat. Funkcije \texttt{map} i \texttt{reduce} primaju funkciju koja određuje obradu elementa, dok \texttt{pipe} prima više funkcija i vraća novu funkciju.
 
-
-\chapter{Razrada teme}
-
-Ovo je glavni dio rada u kojem treba razraditi temu, pojasniti istraživanja, prikazati rezultate i slično. Poželjno je na početku poglavlja dati kratki opis strukture poglavlja, kako bi čitatelj/čitateljica rada mogao/mogla lakše pratiti složenu cjelinu.
-
-
-
-\section{Poglavlje druge razine }
-
-\lipsum[6]
-
-
-
-\subsection{Poglavlje treće razine}
-
-\lipsum[2]
-
-
-
-\subsection{Poglavlje četvrte razine}
-
-\lipsum[4-5]
-
-
-
-\chapter{Tehničke upute}
-
-Tehničke upute u nastavku opisuju način tehničkog oblikovanja rada i navođenja literature korištenjem \LaTeX-a, alata za oblikovanje profesionalnih dokumenata.
-
-
-
-\section{Upute za oblikovanje izgleda rada}
-
-
-
-\subsection{Oblikovanje stranice}
-
-\textbf{Stranice} su oblikovane korištenjem sljedećih parametara:
-
-\begin{itemize}
-    \item veličina i oblik papira je A4, okomito usmjerenje, margine 2,5 cm na svakoj strani;
-
-    \item naslovne stranice rada se ne numeriraju;
-
-    \item nakon naslovne stranice, sve sljedeće stranice do 1. Poglavlja se numeriraju rimskim brojevima, počevši od i;
-
-    \item od 1. poglavlja nadalje, stranice se numeriraju arapskim brojevima.
-
-\end{itemize}
-
-
-
-\subsection{Tekst rada}
-
-\textbf{Tekst} rada je oblikovan kako je zadano ovim predloškom. Definirana su i sljedeća oblikovanja:
-
-\begin{itemize}
-    \item za naslove prve razine koristite naredbu \mintinline{text}{\chapter}, npr. \mintinline{text}{\chapter{Naslov}};
-
-    \item za naslove druge razine koristite naredbu \mintinline{text}{\section}, npr. \mintinline{text}{\section{Naslov}};
-
-    \item za naslove treće razine koristite naredbu \mintinline{text}{\subsection}, npr. \mintinline{text}{\subsection{Naslov}};
-
-    \item ako je potrebno za najnižu razinu značajnog isticanja cjelina rada može biti korištena naredba \mintinline{text}{\paragraph}, npr. \mintinline{text}{\paragraph{Naslov}}.
-\end{itemize}
-
-
-
-\subsection{Slike}
-
-\textbf{Slike} u radu je potrebno oblikovati na sljedeći način:
-
-\begin{itemize}
-    \item opis slike navedite ispod slike uz numeraciju;
-    
-    \item kod prijeloma stranice treba obratiti posebnu pozornost da opis slike, izvor i sama slika moraju biti na istoj stranici; 
-
-    \item slike je potrebno numerirati redom pojavljivanja u tekstu;
-
-    \item ako je slika preuzeta iz drugog izvora, nakon navođenja opisa slike je potrebno dodati i referencu izvornog djela;
-
-    \item dozvoljeno je napraviti vlastitu preradu slika, grafikona ili tablica na način da se zadrži isti smisao sadržaja, ali promijeni izgled, pri čemu je obavezno u opisu slike navesti referencu izvornog djela ovako: 
-    
-    \begin{center}
-        Slika X: <opis slike> ; prema [X]
-    \end{center}
-
-    \item dozvoljeno je preuzeti samo jednu sliku, grafikon ili tablicu u izvornom obliku iz istog izvora. Za doslovno preuzimanje većeg dijela sadržaja potrebno je ishoditi dozvolu nositelja autorskih prava;
-
-    \item primjer označavanja slike prikazan je kod slike \ref{fig: podjela}.
-\end{itemize}
-
-\begin{figure}
-    \centering
-    \includegraphics[width=0.9\textwidth]{slike/slika.png}
-    \caption{Osnovni koncepti modela umjetnog agenta; preuzeto iz \cite{russell2022ArtificialIntelligenceModern}}
-    \label{fig: podjela}
-\end{figure}
-
-
-
-\subsection{Tablice}
-
-\textbf{Tablice} rada je potrebno oblikovati sukladno ovim uputama:
-\begin{itemize}
-    \item opis tablice navedite iznad tablice uz numeraciju;
-
-    \item ako je tablica preuzeta iz drugog izvora, nakon navođenja opisa tablice potrebno je navesti izvor, na isti način kako je opisano kod slika;
-
-    \item primjer označavanja i implementiranja tablice možete vidjeti u nastavku (tablica \ref{tab:objekti}).
-\end{itemize}
-
-
-
-\begin{minted}{xml}
-<requests version="1.0">
-  <internal package="biblatex" priority="9" active="0">
-    <generic>latex</generic>
-    <provides type="dynamic">
-      <file>Rad.bcf</file>
-    </provides>
-    <requires type="dynamic">
-      <file>Rad.bbl</file>
-    </requires>
-    <requires type="static">
-      <file>blx-dm.def</file>
-      <file>blx-compat.def</file>
-      <file>biblatex.def</file>
-      <file>standard.bbx</file>
-      <file>numeric.bbx</file>
-      <file>numeric-comp.bbx</file>
-      <file>ieee.bbx</file>
-      <file>numeric-verb.cbx</file>
-      <file>ieee.cbx</file>
-      <file>biblatex.cfg</file>
-      <file>croatian.lbx</file>
-    </requires>
-  </internal>
-  <external package="biblatex" priority="5" active="0">
-    <generic>biber</generic>
-    <cmdline>
-      <binary>biber</binary>
-      <infile>Rad</infile>
-    </cmdline>
-    <input>
-      <file>Rad.bcf</file>
-    </input>
-    <output>
-      <file>Rad.bbl</file>
-    </output>
-    <provides type="dynamic">
-      <file>Rad.bbl</file>
-    </provides>
-    <requires type="dynamic">
-      <file>Rad.bcf</file>
-    </requires>
-    <requires type="editable">
-      <file>lib.bib</file>
-    </requires>
-  </external>
-</requests>
-\end{minted}
-\begin{listing}[h]
-    \caption{Programski kod koji prelazi na novu stranicu}
-    \label{lst:dugi kod}
-\end{listing}
-
-\begin{table}
-    \centering
-    \caption{Prikaz podataka o učestalosti pojavljivanja objekta; prema \cite{wooldridge2009IntroductionMultiAgentSystems}}
-    \begin{tabularx}{0.66\textwidth}{|X|X|X|X|}
-        \hline
-         \cellcolor{gray!25} & \cellcolor{gray!25} & \cellcolor{gray!25} & \cellcolor{gray!25} \\
-        \hline
-         &  &  &  \\
-        \hline
-         &  &  & \\
-        \hline
-    \end{tabularx}
-    \\[10pt]
-    \label{tab:objekti}
-\end{table}
-
-\subsection{Programski kod}
-
-Za oblikovanje teksta koji je programski kod koristite okruženje \mintinline{text}{minted}, npr. HTML kod dijela zaglavlja početne web stranice FOI weba je prikazan kao isječak koda \ref{lst:dva}. Uvijek koristiti ovaj primjer ili isječak koda \ref{lst:kod2}, osim ako je isječak koda dulji od jedne stranice, kad treba koristiti isječak koda \ref{lst:dugi kod}.
-
-\begin{listing}
-    \begin{minted}{xml}
-<head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <link rel="shortcut icon" href="https://www.foi.unizg.hr/sites/default/files/favicon_0_1.ico" type="image/vnd.microsoft.icon" />
-  <meta name="generator" content="Drupal 7 (http://drupal.org)" />
-  <link rel="canonical" href="https://www.foi.unizg.hr/hr" />
-  <link rel="shortlink" href="https://www.foi.unizg.hr/hr" />
-  <!-- Set the viewport width to device width for mobile -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dobro %*došli*) na FOI | FOI</title>...
-</head>
-    \end{minted}
-    \caption{Primjer isječka koda}
-    \label{lst:dva}
-\end{listing}
-
-U slučaju preuzetog programskog koda, za isti je nužno potrebno naznačiti izvor, kao u isječku koda \ref{lst:kod2}.
-
-Ponekad palatali mogu stvarati probleme u opisima isječaka koda, pa ih je potrebno zamijeniti \LaTeX\ kodovima: \v{c}/\v{s}/\v{z}: \mintinline{text}{\v{c/s/z}}, \'{c}: \mintinline{text}{\'{c}}, \dj: \mintinline{text}{\dj}.
-
-
-\begin{listing}
-    \begin{minted}{python}
-print("Ovo je preuzeti dio koda")
-    \end{minted}
-    \caption[Ovo je primjer koda koji je preuzet]{Ovo je primjer koda koji je preuzet iz \cite[str. 23]{russell2022ArtificialIntelligenceModern}}
-    \label{lst:kod2}
-\end{listing}
-
-
-
-\subsection{Formule}
-
-Za unos formula koristite editor za formule. Matematičke izraze moguće je pisati unutar teksta \(E = mc^2\) ili izdvojeno:
-
+Za matematički zapis jednostavnih transformacija može se koristiti lambda apstrakcija. Izraz
 \[
-a^2 + b^2 = c^2
+  \lambda x.\,x^2
+\]
+predstavlja funkciju koja prima vrijednost $x$ i vraća njezin kvadrat. Primjena na argument $3$ zaposuje se kao 
+\[
+  (\lambda x.\,x^2)(3) = 3^2 = 9.
 \]
 
-Izdvojena formula može biti numerirana, poput formule \ref{eq: 1}:
+U JavaScriptu odgovarajuća anonimna funkcija može se zapisati kao \texttt{x => x * x}. Proslijeđivanje takve funkcije operaciji \texttt{map} određuje transformacija, dok način prolaska kroz niz ostaje odgovornost operacije. 
 
-\begin{equation} \label{eq: 1}
-    E = mc^2
-\end{equation}
+U nastavku se oznakom $[A]$ označava konačan niz elemenata tipa $A$. Oznaka $A \rightarrow B$ predstavlja funkciju koja prima element iz skupa $A$ i vraća element iz skupa $B$. Matematički tipovi služe opisu očekivanih ulaza i izlaza; JavaScript njihovu usklađenost ne provjerava statički.
 
-\subsection{Kratice}
+\section{Čiste funkcije i promjene podataka}
+Čista funkcija za iste ulazne vrijednosti daje isti rezultat i nema izvana vidljive popratne učinke. Primjer takve funkcije je množenje ulaznog broja konstantnom. Čistoća olakšava razumijevanje i provjeravanje funkcije jer je njezino ponašanje vezano uz ulazne podatke. U aplikaciji se zato izračuni mogu odvojiti od prikaza rezultata. analitička funkcija vraća podatke, a korisničko sučelje odlučuje kako će ih prikazati.
 
-Želite li koristiti kratice pojmova u tekstu, kad prvi put spominjete pojam potrebno je navesti puni naziv, a kraticu navesti u zagradi: informacijske i komunikacijske tehnologije (IKT). Nakon toga možete koristiti kratice u tekstu. Poželjno je u naslovima koristiti pune nazive.
+Promjena lokalnog akumulatora ne mora narušiti takvo ponašanje. Na primjer funkcija može napraviti novi niz ili dodati rezultate u njega pod uvjetom da pritom ne mijenja ulazne podatke niti izlaže međustanja pozivatelju.
 
-Kratice je moguće definirati i korištenjem naredbe \mintinline{text}{\acrodef{}{}}, iz \mintinline{text}{acronym} paketa, prije početka dokumenta (naredba \mintinline{text}{\begin{document}}), npr.: \mintinline{text}{\acrodef{VAS}{višeagentni sustav}}.
+Sama operacije \texttt{map} ipak ne može osigurati čistoću proslijeđene funkcije. Ako ta funkcija mijenja objekte iz ulaznog niza, promjene ostaju vidljive pozivatelju. Novi izlazni niz također ne znači da je napravljena kopija svih objekata.
 
-Tako definirane kratice pozivaju se unutar dokumenta naredbom \mintinline{text}{\ac{}} ili \mintinline{text}{\Ac{}} za veliko početno slovo. Takva će naredba svoje prvo pojavljivanje u dokumentu zamijeniti potpuno ispisanim značenjem kratice i kraticom, dok će svako sljedeće pojavljivanje biti zamijenjeno samo postavljenom kraticom, npr.: \Ac{VAS} je sustav koji se sastoji od većeg broja agenata. Prilikom ponovnog korištenja naredbe, ispisana je samo kratica: \ac{VAS}.
+\section{Funkcija map}
+Funkcija \texttt{map} primjenjuje zadanu transformaciju na svaki element niza i vraća niz rezultata. Ugrađena JavaScriptova metoda opisuje osnovni obrazac stvaranja novog niza ||. U projektu se taj obrazac implementira ručno.
+%\cite{mdnMap}
 
-\subsection{Strano nazivlje}
+Sučelje korišteno u projektu može se opisati tipom
+\[
+    \operatorname{map} :
+    (A \rightarrow B) \times [A] \rightarrow [B].
+\]
 
-Strano nazivlje se u tekstu navodi u zagradi, napisano \textit{kurzivom}, nakon hrvatskog izraza, npr. analiza društvene mreže (engl. \textit{social network analysis - SNA}) ili umjetna inteligencija (engl. \textit{artificial intelligence (AI)}).
+Za konačan niz vrijedi:
+\[
+    \operatorname{map}(f,[x_1,\ldots,x_n])
+    =
+    [f(x_1),\ldots,f(x_n)].
+\]
 
+Za prazan niz rezultat je također prazan:
+\[
+    \operatorname{map}(f,[]) = [].
+\]
 
+Primjer transformacije brojeva je:
+\[
+    \operatorname{map}(\lambda x.\,2x,[1,2,3])
+    =
+    [2,4,6].
+\]
 
-\section{Navođenje literature}
+Kod NBA podataka element niza predstavlja objekt igrača. Transformacija može izdvojiti njegovo ime, oblikovati objekt s osnovnim statistikama ili izračunati dodatni pokazatelj. Broj elemenata pritom ostaje jednak broju elemenata ulaznog niza.
 
-Za navođenje literature u radu koristite \textbf{IEEE} stil referenciranja \cite{ieeepublicationoperations2023IEEEReferenceGuide}. Važno je dosljedno primjenjivati odabrani stil u cijelom radu.
+\section{Funkcija reduce}
+Funkcija \texttt{reduce} obrađuje niz uz pomoću akumulatora. Rezultat obrade prethodnog elementa postaje ulaz sljedećeg koraka. Rezultat može biti broj, tekst, objekt ili druga struktura podataka. Ugrađena funkcija JavaScriptova metoda također obrađuje elemente redom i prenosi akumulator između poziva funkcije ||.
+%\cite{mdnReduce}
 
-U popisu literature potrebno je navesti svu literaturu i samo literaturu koju ste koristili u tekstu.
+U projektu se početna vrijednost uvijek izričito prosljeđuje.
+Sučelje je:
+\[
+    \operatorname{reduce} :
+    (B \times A \rightarrow B) \times B \times [A]
+    \rightarrow B.
+\]
 
-Uz svaku preuzetu tvrdnju potrebno je navesti njezin izvor, tj. referencu. Reference se u tekstu navode tako da se uz citirani tekst navede izvor, sukladno načinu propisanom odabranim stilom i FOI preporukama za citiranje i referenciranje \cite{sveucilisteuzagrebufakultetorganizacijeiinformatike2017FOIPreporukeCitiranja}. Prilikom referenciranja knjiga, uvijek je potrebno navoditi i broj ili brojeve stranica.
+Neka je $z$ početna vrijednost. Obrada se može definirati
+slijedom:
+\[
+    a_0 = z,
+    \qquad
+    a_i = f(a_{i-1},x_i),
+    \quad i=1,\ldots,n.
+\]
+Konačan rezultat je $a_n$. Za prazan niz vrijedi:
+\[
+    \operatorname{reduce}(f,z,[]) = z.
+\]
 
-Za citate i njihovo referenciranje koristite naredbu \mintinline{text}{\blockquote} kako slijedi. Citat će se automatski oblikovati kako je potrebno, ovisno o duljini citata. U kratkom citatu je pojašnjeno da bi se hibridna platforma za orkestraciju mogla u domeni videoigara koristiti
-\blockquote[{\cite[str. 5]{schatten2020PlatformeZaOrkestraciju}}]{za implementaciju većeg broja inteligentnijih, a samim
-time i interesantnijih, suparnika.} Ono što slijedi nakon obavezno navedenog broja stranice uz izvor citata je primjer duljeg citata.
+Primjer zbrajanja je:
+\[
+    \operatorname{reduce}
+    (\lambda(a,x).\,a+x,0,[1,2,3]) = 6.
+\]
 
-\blockquote[{\cite[str. 6]{schatten2020PlatformeZaOrkestraciju}}]{Iako je testiranje performansi MMO igara dobro implementirano na brojnim platformama, testiranje iskustva
-igranja (posebno u primjerice MMORPG igrama) velikog razmjera postaje iznimno složen zadatak, kao što
-je okvirno predstavljeno u (Schatten, Okreša Ðurić, Tomičić i Ivković, 2017). Ne samo da je potrebno testirati
-razne logičke zagonetke i zadatke koje igrač mora riješiti kako bi napredovao u igri, već i pojavljujuću interakciju među igračima koja bi mogla u potpunosti promijeniti rezultat igre. Korištenjem distribuirane platforme za orkestraciju bilo bi moguće dodavanje automatiziranih igrača po volji instanciranjem novih agenata. Štoviše, rezultati testiranja mogli bit biti dodatno
-analizirani dodavanjem agenata za analizu ili izvještavanje.}
+Ova definicija odgovara lijevoj redukciji, odnosno operatoru \textit{foldl}. Huttonov članak kao polazište obrađuje \textit{fold}, odnosno \textit{foldr}, i njegova svojstva pri obrade lista ||. Razliku između lijeve i desne redukcije treba zadržati jer redoslijed grupiranja utječe na rezultat operacija koje nisu asocijativne.
+%\cite{hutton1999fold}
 
-Podaci o svim bibliografskim jedinicama nalaze se u \mintinline{text}{lib.bib} datoteci u \mintinline{text}{BibLaTeX} formatu. Bibliografske jedinice korištene u ovom dokumentu su:
-\begin{itemize}
-    \item knjige \cite{russell2022ArtificialIntelligenceModern,wooldridge2009IntroductionMultiAgentSystems,oraictolic2011AkademskoPismoStrategije},
-    \item članak s konferencije \cite{okresaduric2019ModellingFormingTemporary},
-    \item članci iz časopisa \cite{SchattenEtAl2016roadmap,rincon2017InfluencingPeopleSocial},
-    \item web-stranica \cite{copeland2020ArtificialIntelligence},
-    \item online videozapis \cite{charliechaplin2016CharlieChaplinFinal},
-    \item softver otvorenog koda na GitHub-u \cite{okresaduric2025GEAR}.
-\end{itemize}
+Primjerice:
+\[
+    \operatorname{reduce}
+    (\lambda(a,x).\,a-x,0,[1,2])
+    =
+    (0-1)-2=-3.
+\]
+Drukčije grupiranje, $1-(2-0)$, daje rezultat $-1$.
 
-Za referenciranje korištenja alata generativne umjetne inteligencije, IEEE preporuča sljedeće:
+U analizi igrača akumulator može sadržavati više zbrojeva. Jednim prolaskom moguće je izračunati ukupan broj poena, asistencija i skokova. Za sezonske zbrojeve koriste se odgovarajuća ukupna polja, dok zbroj pojedinačnih PPG vrijednosti ima drugačije značenje.
 
-\blockquote[{\cite{ieee2025IEEEEditorialStyle}}]{The use of content generated by artificial intelligence (AI) in an article (including but not limited to text, figures, images, and code) shall be disclosed in the acknowledgments section of any article submitted to an IEEE publication. The AI system used shall be identified, and specific sections of the article that use AI-generated content shall be identified and accompanied by a brief explanation regarding the level at which the AI system was used to generate the content. The use of AI systems for editing and grammar enhancement is common practice and, as such, is generally outside the intent of the above policy. In this case, disclosure as noted above is recommended.}
+\section{Funkcija pipe i kompozicija}
+Funkcija \texttt{pipe} povezuje funkcije slijeva nadesno. Rezultat jedne funkcije postaje argument sljedeće:
 
+\[
+    \operatorname{pipe}(f_1,\ldots,f_k)(x)
+    =
+    f_k(\ldots f_2(f_1(x))\ldots).
+\]
 
+Za primjer
+\[
+    f(x)=x+1,
+    \qquad
+    g(x)=2x
+\]
+dobiva se:
+\[
+    \operatorname{pipe}(f,g)(3)
+    =
+    g(f(3))
+    =
+    8.
+\]
 
-\chapter{Zaključak}
+U matematičkom zapisu isti postupak odgovara kompoziciji $g \circ f$. Redoslijed argumenata u \texttt{pipe} prati redoslijed izvršavanja.
 
-Ovdje treba sažeto rezimirati najvažnije rezultate razrade teme rada. Potrebno je sažeto opisati što je predmet rada \cite{copeland2020ArtificialIntelligence}, koje su metode, tehnike, programski alati ili aplikacije korištene u razradi rada te koje su pretpostavke dokazane, a koje opovrgnute. Sadržajno, ono što se u uvodu rada najavljuje i kasnije je obuhvaćeno u samom radu, moralo bi biti opisano u zaključnom dijelu kroz rezultate rada. 
+U projektu se razmatraju sinkrone funkcije koje primaju jedan argument. Ako je izlaz funkcije $f_i$ element skupa $A_i$, sljedeća funkcija mora prihvaćati taj izlaz. Neusklađenost među koracima može dovesti do pogreške tijekom izvršavanja.
 
-\lipsum[1-2]
+Ako nije zadana nijedna funkcija, rezultat je identitet:
+\[
+    \operatorname{pipe}()(x)=x.
+\]
+
+Postupak traženja igrača s visokom produktivnošću u maloj minutaži može se opisati nizom operacija: odabir igrača prema broju utakmica i minutaži, preračunavanje statistika, dodatno filtriranje te rangiranje rezultata. Svaki korak ima zasebnu odgovornost i može se provjeravati neovisno.
+
+\section{Izvedene operacije}
+Na temelju redukcije moguće je izgraditi dodatne operacije. Funkcija \texttt{filter} koristi niz kao akumulator i u njega dodaje samo elemente za koje je predikat (uvjet) istinit. Za predikat $p$ vrijedi:
+\[
+    \operatorname{filter}(p,[x_1,\ldots,x_n])
+    =
+    [x_i \mid p(x_i)=\mathrm{true}],
+\]
+uz očuvanje izvornog redoslijeda odabranih elemenata.
+
+Funkcija \texttt{groupBy} koristi strukturu koja povezuje ključ grupe s nizom njezinih članova. Ako je $k$ funkcija određivanja ključa, svaki element $x$ pridružuje se grupi označenoj vrijednošću $k(x)$. Na primjer grupiranje igrača prema klubu, ključ je vrijednost polja \texttt{team}.
+
+Redukcija se može koristiti i za pronalaženje maksimuma. Akumulator tada čuva trenutačno odabrani element koji se uspoređuje sa svakim sljedećim. Time se za traženje jednog vodećeg igrača izbjegava potreba za sortiranjem cijelog niza.
+
+Ove izvedene funkcije prikazuju kako ista funkcija višeg refa može obuhvatiti različite obrasce obrade primjenom početnog akumulatora i funkcije koja ga ažurira.
+
 
 \makebackmatter
 % generira popis korištene literature, popis slika (ako je primjenjivo), popis tablica (ako je primjenjivo) i popis isječaka koda (ako je primjenjivo)
-
-\appendices % ako nije potrebno, obrisati ili zakomentirati
-
-\chapter{Prilog 1} % ako nije potrebno, obrisati ili zakomentirati
-
-\chapter{Prilog 2} % ako nije potrebno, obrisati ili zakomentirati
 
 \end{document}
