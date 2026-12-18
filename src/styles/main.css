@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@layer base {
+    body {
+        margin: 0;
+        min-width: 320px;
+        background: #111214;
+        color: #f4f4f5;
+        font-family: "Segoe UI", sans-serif;
+    }
+
+    button {
+        cursor: pointer;
+    }
+
+    button:disabled {
+        cursor: default;
+        opacity: 0.4;
+    }
+
+    :focus-visible {
+        outline: 2px solid #bef264;
+        outline-offset: 4px;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .nav-button {
+        @apply w-full rounded-lg border border-transparent
+            px-3 py-3 text-left text-sm text-zinc-400
+            hover:bg-zinc-800 hover:text-white;
+    }
+
+    .nav-button[aria-current="page"] {
+        @apply border-zinc-700 bg-zinc-800 text-lime-300;
+    }
+
+    .view-button {
+        @apply min-h-11 border-b-2 border-transparent
+            px-4 text-sm text-zinc-400;
+    }
+
+    .view-button[aria-pressed="true"] {
+        @apply border-lime-300 text-lime-300;
+    }
+
+    .secondary-button {
+        @apply min-h-10 rounded-lg border border-zinc-700
+            px-4 py-2 text-sm hover:bg-zinc-800;
+    }
+}
