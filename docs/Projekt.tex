@@ -1,0 +1,54 @@
+% !TeX program = pdflatex
+% !BIB program = biber
+\documentclass{foi}
+
+% Klasa foi vec ukljucuje amsmath, biblatex i IEEE stil te ucitava lib.bib.
+\vrstaRada{\projekt}
+\predmet{\predmetDP}
+\title{Vlastita implementacija funkcija map, reduce i pipe u JavaScriptu s primjenom na NBA statistike}
+
+% Dopuniti podatke prije predaje.
+\author{Ime i prezime}
+\spolStudenta{\odaberi}
+\mentor{Ime i prezime mentora}
+\spolMentora{\odaberi}
+\titulaProfesora{}
+\indeks{}
+\smjer{}
+\godina{2026}
+\mjesec{}
+\sazetak{}
+\kljucneRijeci{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\makeatletter\def\@dotsep{4.5}\makeatother
+\pagestyle{plain}
+\clearpage
+\pagenumbering{arabic}
+
+% Prva tri prazna poglavlja zamijeniti odgovarajucim tekstom iz chata.
+\chapter{Uvod}
+\label{ch:uvod}
+
+\chapter{Teorijske osnove i formalizam}
+\label{ch:teorija}
+
+\chapter{Kritički osvrt}
+\label{ch:kriticki-osvrt}
+
+\chapter{Opis implementacije}
+\label{ch:implementacija}
+
+\chapter{Prikaz rada aplikacije}
+\label{ch:prikaz-rada}
+
+\chapter{Zaključak}
+\label{ch:zakljucak}
+
+% Privremeno prikazuje pripremljene izvore i dok poglavlja nemaju tekst.
+% Nakon unosa teksta ukloniti nocite: tada se ispisuju samo citirani izvori.
+\nocite{hughes1989functional,hutton1999fold,mdnFunctions,mdnMap,mdnReduce,nbaDataArchive,nbaGlossary}
+\makebackmatter
+\end{document}
