@@ -1,0 +1,294 @@
+% !TeX program = pdflatex
+% !BIB program = biber
+\documentclass{foi}
+
+% Klasa foi vec ukljucuje amsmath, biblatex i IEEE stil te ucitava lib.bib.
+\vrstaRada{\projekt}
+\predmet{\predmetDP}
+\title{Vlastita implementacija funkcija map, reduce i pipe u JavaScriptu s primjenom na NBA statistike}
+
+% Dopuniti podatke prije predaje.
+\author{Nikola Kihas}
+\spolStudenta{\odaberi}
+\mentor{Prof. dr. sc. Markus Schatten, Doc. dr. sc. Bogdan Okreša Đurić, Dr. sc. socio. Tomislav Peharda}
+\spolMentora{\odaberi}
+\titulaProfesora{}
+\indeks{}
+\smjer{Baze podataka i baze znanja}
+\godina{2027}
+\mjesec{siječanj}
+\sazetak{}
+\kljucneRijeci{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\makeatletter\def\@dotsep{4.5}\makeatother
+\pagestyle{plain}
+\clearpage
+\pagenumbering{arabic}
+
+% Prva tri prazna poglavlja zamijeniti odgovarajucim tekstom iz chata.
+\chapter{Uvod}
+\label{ch:uvod}
+Analiza podataka o košarkašima i igračima uključuje postupke izdvajanje statistike, filtriranje igrača, računanje prosjeka i uspoređivanje rezultata. Iako se pojedine analize razlikuju prema cilju, čest ose temelje na istim obrascima obrade nizova. 
+Tema ovog projekta jest vlastita implementacija funkcija \texttt{map}, \texttt{reduce} i \texttt{pipe} u JavaScriptu te prikaz njihove primjene nad stvarnim podacima. JavaScript podržava funkcije kao vrijednosti koje se mogu pridružiti varijablama, proslijediti drugim funkcijama i vratiti kao rezultat. Ta svojstva omogućuju pisanje funkcija višeg reda i primjenu funkcijskog stila programiranja \cite{mdnFunctions}. 
+
+Ovaj projekt sam odabrao zato što me od ponuđenih projekata najviše zanima rad u JavaScriptu te ga prije nisam koristio za detaljniju obradu podataka te sam u ovom projektu vidio priliku za to. Implementacijom vlastitih algoritama planirao sam detaljnije shvatiti rad osnovnih funkcija u JavaScriptu za rad s nizovima, odnosno obrađivanje elemenata niza, prijenosa akumulatora iz jedne iteracije u drugu te povezivanje više funkcija u jedno koherentnu cjelinu.
+Cilj projekta mi je bio oblikovati malu funkcijsku biblioteku čije se osnovne operacije implementiraju bez korištenja ugrađenih funkcija za istu svrhu. Biblioteke se zatim primjenjuju na podatke o NBA igračima iz regularne sezone 2024./25. Podaci su izvađeni iz javne arhive odgovora sustava NBA Stats, a pripremljeni su u JSON obliku \cite{nbaDataArchive}. Njihovom obradom prikazuju se transformacije statistika, agregacije, grupiranje i postupci klasifikacije igrača.
+
+Teorijski dio rada objašnjava funkcije višeg reda, čistoću funkcija, redukciju i kompoziciju. Matematičkim definicijama opisuje se ponašanje glavnih operacija. Kritički osvrt razmatra njihovu praktičnu primjenjivost, troškove obrade i ograničenja interpretacije rezultata.
+
+\chapter{Teorijske osnove i formalizam}
+\label{ch:teorija}
+\section{Imperativni i funkcijski pristup}
+Imperativni pristup opisuje slijed naredbi kojima se mijenja stanje programa. Kod obrade niza to najčešće uključuje petlju, indeks trenutačnog elementa i varijable u kojima se čuvaju međurezultati. Takav zapis omogućuje izravnu kontrolu nad redoslijedom izvršavanja i načinom pohrane rezultata.
+
+Funkcijski pristup oblikuje obradu primjenom i povezivanjem funkcija. Ponavljajući obrasci, kao što su transformacija svakog elementa ili zbrajanje vrijednosti, izdvajaju se u općenite operacije. U radu o funkcijskom programiranju Hughes povezuje funkcije višeg reda i lijeno vrednovanje s mogućnošću modularnog oblikovanja programa \cite{hughes1989functional}. U ovom se projektu primjenjuju funkcije višeg reda i kompozicija, dok se obrada nizova izvršava neposredno bez uvođenja lijenog vrednovanja.
+
+JavaScript omogućuje kombiniranje pristupa. Unutrašnjost vlastite funkcije \texttt{map} može biti napisana pomoću petlje, dok se njezina primjena opisuje prosljeđivanjem funkcije koja određuje transformaciju. Imperativna implementacija tako postaje dio sučelja kojim se izražava funkcijska obrada podataka.
+
+\section{funkcije višeg reda i lambda izrazi}
+Funkcija višeg reda prima drugu funkciju kao argument ili vraća funkciju kao rezultat. Funkcije \texttt{map} i \texttt{reduce} primaju funkciju koja određuje obradu elementa, dok \texttt{pipe} prima više funkcija i vraća novu funkciju.
+
+Za matematički zapis jednostavnih transformacija može se koristiti lambda apstrakcija. Izraz
+\[
+  \lambda x.\,x^2
+\]
+predstavlja funkciju koja prima vrijednost $x$ i vraća njezin kvadrat. Primjena na argument $3$ zaposuje se kao 
+\[
+  (\lambda x.\,x^2)(3) = 3^2 = 9.
+\]
+
+U JavaScriptu odgovarajuća anonimna funkcija može se zapisati kao \texttt{x => x * x}. Proslijeđivanje takve funkcije operaciji \texttt{map} određuje transformacija, dok način prolaska kroz niz ostaje odgovornost operacije. 
+
+U nastavku se oznakom $[A]$ označava konačan niz elemenata tipa $A$. Oznaka $A \rightarrow B$ predstavlja funkciju koja prima element iz skupa $A$ i vraća element iz skupa $B$. Matematički tipovi služe opisu očekivanih ulaza i izlaza; JavaScript njihovu usklađenost ne provjerava statički.
+
+\section{Čiste funkcije i promjene podataka}
+Čista funkcija za iste ulazne vrijednosti daje isti rezultat i nema izvana vidljive popratne učinke. Primjer takve funkcije je množenje ulaznog broja konstantnom. Čistoća olakšava razumijevanje i provjeravanje funkcije jer je njezino ponašanje vezano uz ulazne podatke. U aplikaciji se zato izračuni mogu odvojiti od prikaza rezultata. Analitička funkcija vraća podatke, a korisničko sučelje odlučuje kako će ih prikazati.
+
+Promjena lokalnog akumulatora ne mora narušiti takvo ponašanje. Na primjer funkcija može napraviti novi niz ili dodati rezultate u njega pod uvjetom da pritom ne mijenja ulazne podatke niti izlaže međustanja pozivatelju.
+
+Sama operacije \texttt{map} ipak ne može osigurati čistoću proslijeđene funkcije. Ako ta funkcija mijenja objekte iz ulaznog niza, promjene ostaju vidljive pozivatelju. Novi izlazni niz također ne znači da je napravljena kopija svih objekata.
+
+\section{Funkcija map}
+Funkcija \texttt{map} primjenjuje zadanu transformaciju na svaki element niza i vraća niz rezultata. Ugrađena JavaScriptova metoda opisuje osnovni obrazac stvaranja novog niza \cite{mdnMap}. U projektu se taj obrazac implementira ručno.
+
+Sučelje korišteno u projektu može se opisati tipom
+\[
+    \operatorname{map} :
+    (A \rightarrow B) \times [A] \rightarrow [B].
+\]
+
+Za konačan niz vrijedi:
+\[
+    \operatorname{map}(f,[x_1,\ldots,x_n])
+    =
+    [f(x_1),\ldots,f(x_n)].
+\]
+
+Za prazan niz rezultat je također prazan:
+\[
+    \operatorname{map}(f,[]) = [].
+\]
+
+Primjer transformacije brojeva je:
+\[
+    \operatorname{map}(\lambda x.\,2x,[1,2,3])
+    =
+    [2,4,6].
+\]
+
+Kod NBA podataka element niza predstavlja objekt igrača. Transformacija može izdvojiti njegovo ime, oblikovati objekt s osnovnim statistikama ili izračunati dodatni pokazatelj. Broj elemenata pritom ostaje jednak broju elemenata ulaznog niza.
+
+\section{Funkcija reduce}
+Funkcija \texttt{reduce} obrađuje niz uz pomoć akumulatora. Rezultat obrade prethodnog elementa postaje ulaz sljedećeg koraka. Rezultat može biti broj, tekst, objekt ili druga struktura podataka. Ugrađena funkcija JavaScriptova metoda također obrađuje elemente redom i prenosi akumulator između poziva funkcije \cite{mdnReduce}.
+
+U projektu se početna vrijednost uvijek izričito prosljeđuje.
+Sučelje je:
+\[
+    \operatorname{reduce} :
+    (B \times A \rightarrow B) \times B \times [A]
+    \rightarrow B.
+\]
+
+Neka je $z$ početna vrijednost. Obrada se može definirati
+slijedom:
+\[
+    a_0 = z,
+    \qquad
+    a_i = f(a_{i-1},x_i),
+    \quad i=1,\ldots,n.
+\]
+Konačan rezultat je $a_n$. Za prazan niz vrijedi:
+\[
+    \operatorname{reduce}(f,z,[]) = z.
+\]
+
+Primjer zbrajanja je:
+\[
+    \operatorname{reduce}
+    (\lambda(a,x).\,a+x,0,[1,2,3]) = 6.
+\]
+
+Ova definicija odgovara lijevoj redukciji, odnosno operatoru \textit{foldl}. Huttonov članak kao polazište obrađuje \textit{fold}, odnosno \textit{foldr}, i njegova svojstva pri obrade lista \cite{hutton1999fold}. Razliku između lijeve i desne redukcije treba zadržati jer redoslijed grupiranja utječe na rezultat operacija koje nisu asocijativne.
+
+Primjerice:
+\[
+    \operatorname{reduce}
+    (\lambda(a,x).\,a-x,0,[1,2])
+    =
+    (0-1)-2=-3.
+\]
+Drukčije grupiranje, $1-(2-0)$, daje rezultat $-1$.
+
+U analizi igrača akumulator može sadržavati više zbrojeva. Jednim prolaskom moguće je izračunati ukupan broj poena, asistencija i skokova. Za sezonske zbrojeve koriste se odgovarajuća ukupna polja, dok zbroj pojedinačnih PPG vrijednosti ima drugačije značenje.
+
+\section{Funkcija pipe i kompozicija}
+Funkcija \texttt{pipe} povezuje funkcije slijeva nadesno. Rezultat jedne funkcije postaje argument sljedeće:
+
+\[
+    \operatorname{pipe}(f_1,\ldots,f_k)(x)
+    =
+    f_k(\ldots f_2(f_1(x))\ldots).
+\]
+
+Za primjer
+\[
+    f(x)=x+1,
+    \qquad
+    g(x)=2x
+\]
+dobiva se:
+\[
+    \operatorname{pipe}(f,g)(3)
+    =
+    g(f(3))
+    =
+    8.
+\]
+
+U matematičkom zapisu isti postupak odgovara kompoziciji $g \circ f$. Redoslijed argumenata u \texttt{pipe} prati redoslijed izvršavanja.
+
+U projektu se razmatraju sinkrone funkcije koje primaju jedan argument. Ako je izlaz funkcije $f_i$ element skupa $A_i$, sljedeća funkcija mora prihvaćati taj izlaz. Neusklađenost među koracima može dovesti do pogreške tijekom izvršavanja.
+
+Ako nije zadana nijedna funkcija, rezultat je identitet:
+\[
+    \operatorname{pipe}()(x)=x.
+\]
+
+Postupak traženja igrača s visokom produktivnošću u maloj minutaži može se opisati nizom operacija: odabir igrača prema broju utakmica i minutaži, preračunavanje statistika, dodatno filtriranje te rangiranje rezultata. Svaki korak ima zasebnu odgovornost i može se provjeravati neovisno.
+
+\section{Izvedene operacije}
+Na temelju redukcije moguće je izgraditi dodatne operacije. Funkcija \texttt{filter} koristi niz kao akumulator i u njega dodaje samo elemente za koje je predikat (uvjet) istinit. Za predikat $p$ vrijedi:
+\[
+    \operatorname{filter}(p,[x_1,\ldots,x_n])
+    =
+    [x_i \mid p(x_i)=\mathrm{true}],
+\]
+uz očuvanje izvornog redoslijeda odabranih elemenata.
+
+Funkcija \texttt{groupBy} koristi strukturu koja povezuje ključ grupe s nizom njezinih članova. Ako je $k$ funkcija određivanja ključa, svaki element $x$ pridružuje se grupi označenoj vrijednošću $k(x)$. Na primjer grupiranje igrača prema klubu, ključ je vrijednost polja \texttt{team}.
+
+Redukcija se može koristiti i za pronalaženje maksimuma. Akumulator tada čuva trenutačno odabrani element koji se uspoređuje sa svakim sljedećim. Time se za traženje jednog vodećeg igrača izbjegava potreba za sortiranjem cijelog niza.
+
+Ove izvedene funkcije prikazuju kako ista funkcija višeg reda može obuhvatiti različite obrasce obrade primjenom početnog akumulatora i funkcije koja ga ažurira.
+
+\chapter{Kritički osvrt}
+\label{ch:kriticki-osvrt}
+
+\section{Praktična primjena i održavanje}
+Vlastite implementacije funkcija \texttt{map}, \texttt{reduce}, \texttt{pipe} omogućavaju obradu NBA statistika kroz više povezanih analiza. Funkcija \texttt{map} koristi se za preračunavanje statistika na 36 minuta, \texttt{reduce} za računanje zbrojeva i prosjeka, a \texttt{pipe} za povezivanje filtriranja, transformacije i rangiranja. 
+
+Takva podjela olakšava izmjene analize. Na primjer promjena minimalnog broja utakmica ne zahtijeva izmjenu izračuna poena na 36 minuta. Isto tako promjena kriterija rangiranja ne utječe na učitavanje podataka. Funkcije višeg reda omogućuju izdvajanje zajedničkih obrazaca obrade, što odgovara ulozi koju Hughes ističe u modularnom oblikovanju programa \cite{hughes1989functional}.
+
+Biblioteka nije vezana uz košarkašku domenu, nego je za primjenu na drugu domenu potrebno prilagoditi proslijeđene funkcije. Zbrajanje poena u jednoj sezoni može se zamijeniti ukupnim iznosom prodaje, a grupiranje prema klubu grupiranjem prema kategoriji proizvoda.
+
+\section{Troškovi obrade i ograničenja implementacije}
+Funkcijski zapis može zahtijevati više prolazaka kroz podatke. Postupak koji redom koristi \texttt{filter}, \texttt{map} i \texttt{reduce} zasebno izvršava svaku operaciju. Funkcija \texttt{pipe} određuje njihov redoslijed, ali ih ne spaja automatski u jedan prolazak.
+
+Ako je obrada jednog elementa konstantnog troška, svaka od navedenih operacija ima linearno vrijeme izvršavanja. Fiksan broj takvih prolazaka zadržava ukupnu složenost $O(n)$, ali može povećati stvarno vrijeme obrade. Funkcije \texttt{filter} i \texttt{map} stvaraju nove nizove, što povećava i potrebu za memorijom. Odgovarajuća imperativna petlja ponekad može isti izračun provesti u jednom prolasku, bez međunizova.
+
+Ograničenje biblioteke predstavlja i njezin opseg. Implementirane funkcije namijenjene su običnim nizovima i dogovorenim potpisima povratnih funkcija. One ne pokrivaju sva ponašanja ugrađenih JavaScriptovih metoda, poput obrade rijetkih nizova i prosljeđivanja dodatnih argumenata povratnoj funkciji \cite{mdnMap}.
+
+Pouzdanost također ovisi o validaciji podataka i proslijeđenim funkcijama. Pogrešno ime polja može uzrokovati rezultat \texttt{NaN}, dok povratna funkcija koja mijenja ulazne objekte može narušiti očekivanje da analiza ostavlja izvorne podatke nepromijenjenima. Uz testove osnovnih operacija zato treba provjeravati i konkretne analize.
+
+\section{Ograničenja interpretacije rezultata}
+Rezultati analize ovise o odabranim podacima i pragovima filtriranja pa promjena kriterija može utjecati na poredak i klasifikaciju igrača. Dobivene skupine zato predstavljaju usporedbu unutar odabranog skupa, a ne konačnu procjenu kvalitete igrača. Jednako tako preračunavanje statistike na 36 minuta olakšava usporedbu različitih minutaža, ali ne jamči isti učinak za igrače koji su dulje na terenu. Pri tumačenju također treba uzeti u obzir i da pojedinačni pokazatelji, poput ukradenih lopti i blokada obuhvaćaju samo dio igračevog doprinosa.
+
+\chapter{Opis implementacije}
+\label{ch:implementacija}
+
+\section{Organizacija sustava}
+Sustav je implementiran u JavaScriptu i podijeljen na funkcijsku biblioteku, analitičke module, pomoćne funkcije i korisničko sučelje koje je opcionalno (sve funkcije mogu se isprobati preko naredbenog retka). Takva organizacija omogućuje korištenje istih operacija u različitim analizama te odvaja izračune od prikaza rezultata.
+
+Mapa \texttt{src/functional} sadrži vlastite implementacija osnovnih i izvedenih funkcija. U mapi \texttt{src/analysis} nalaze se postupci obrade NBA statistika, dok \texttt{src/utils} sadrži učitavanje, validaciju i pomoćne izračune. Korisničko sučelje smješteno je u \texttt{src/ui}, a njegov izgled definiran je u \texttt{src/styles/main.css}.
+
+Web-aplikacija koristi Vite za razvojni poslužitelj i izgradnju, dok je izgled oblikovan pomoću Tailwinda. Analize se izvršavaju u pregledniku nad lokalno uključenim skupom podataka, bez zasebnog aplikacijskog poslužitelja.
+
+\section{Funkcijska biblioteka}
+Funkcija \texttt{map} prima funkciju transformacije i ulazni niz. Nakon provjere argumenata petljom prolazi kroz elemente, primjenjuje transformaciju i rezultate dodaje u novi niz. Izvorni niz ostaje nepromijenjen.
+
+Funkcija \texttt{reduce} prima funkciju obrade, početnu vrijednost akumulatora i niz. Akumulator se inicijalizira početnom vrijednošću, a zatim se ažurira obradom svakog elementa s lijeva na desno. Za prazan niz vraća se početna vrijednost.
+
+Funkcija \texttt{pipe} prima proizvoljan broj funkcija pomoću JavaScriptova operatora proširivanja \texttt{...functions}. Taj operator omogućuje da se svi proslijeđeni argumenti prikupe u jedan niz pa korisnik pri pozivu može navesti onoliko funkcija koliko analiza zahtijeva. \texttt{pipe} zatim vraća novu funkciju koja redom poziva svaku od njih i rezultat prethodne predaje sljedećoj.
+
+Na temelju vlastite \texttt{reduce} implementacije implementirane su funkcije \texttt{filter} i \texttt{groupBy}. Funkcija \texttt{filter} dodaje element u izlazni niz ako zadovoljava predikat (uvjet). Funkcija \texttt{groupBy} određuje ključ svakog elementa i smješta ga u odgovarajuću grupu. Grupe se čuvaju u objektu bez prototipa, čime se izbjegavaju sukobi naziva grupa s naslijeđenim svojstvima objekta.
+
+Provjere osnovnih argumenata izdvojene su u \texttt{assertions.js}. Time se ista pravila provjere funkcija i nizova koriste na više mjesta.
+
+\section{Testiranje}
+Za funkcije \texttt{map}, \texttt{reduce} i \texttt{pipe} izrađeni su automatski testovi smješteni u mapi \texttt{tests}. Testove je izravno u projektnom kodu izradio Codex AI, stoga za taj dio rada ne postoji zaseban razgovor koji bi se mogao navesti kao izvor. Nakon preuzimanja projekta i instalacije ovisnosti naredbom \texttt{npm install}, testovi se pokreću iz mape projekta naredbom \texttt{npm test}. Trenutačni skup sadrži 61 test i svi prolaze.
+
+\section{Podaci i validacija}
+Ulazni skup nalazi se u datoteci \texttt{nba\_players\_2024\_25.json} i sadrži 569 zapisa igrača iz regularne NBA sezone 2024./25. Podaci su pripremljeni iz javne arhive NBA statistika \cite{nbaDataArchive}. Svaki zapis uključuje identifikator, ime, posljednji klub u sezoni, broj utakmica te osnovne i napredne statistike.
+
+Konzolna aplikacija učitava datoteku pomoću funkcije \texttt{loadData}, koja čita tekst, pretvara ga u JavaScript podatke i provjerava predstavlja li rezultat niz. Web aplikacija taj JSON unosi preko Vite-a.
+
+Prije analize poziva se \texttt{validatePlayers} koja provjerava strukturu zapisa, jedinstvenost identifikatora, prisutnost imena i kluba te valjanost brojčanih polja. Postoci se provjeravaju na skali od 0 do 100, dok se za statistike koje smije biti negativne provjerava jesu li konačni brojevi. Neispravan zapis prekida obradu i uzrokuje poruku o pogrešci.
+
+\section{Analitički moduli}
+Modul \texttt{playersTransformation.js} sadrži izdvajanje imena, osnovnih statistika i izračun izvedenih pokazatelja korištenjem funkcije \texttt{map}. Među njima su procjena ukupnih minuta, statistike na 36 minuta i udio pokušaja šuta za 3 poena.
+
+Modul \texttt{playerAnalysis.js} povezuje odabir igrača, pripremu profila i sastavljanje izvještaja korištenjem funkcije \texttt{reduce}. Sadrži funkciju \texttt{findLeader}, koja pomoću redukcije pronalazi igrača s najvećom ili najmanjom vrijednošću odabranog atributa, te sažetke odabranih igrača i grupa.
+
+Složeniji postupci smješteni su u \texttt{playerPipelines.js}. Složeniji postupci se misli na više spojnih \texttt{map} i \texttt{reduce} funkcija u jednu \texttt{pipe} funkciju. Klasifikacije strijelaca najprije odabire igrače s najmanje 30 utakmica i 15 minuta po utakmici. Zatim računa prosječni PPG i TS\%, dodjeljuje kategoriju svakom igraču te priprema grupne rezultate.
+
+Postupak traženja skrivenih talenata odabire igrače s najmanje 30 utakmica i minutažom između 10 i 20 minuta. Nakon preračunavanja statistika na 36 minuta zadržava igrače s najmanje 20 poena na 36 minuta i izdvaja do 10 najbolje rangiranih.
+
+Analiza najboljeg obrambenog igrača prvo filtrira sve igrače s najmanje 40 utakmica i 15 minuta po utakmici. Za svakog računa zbroj ukradenih lopti i blokada na 36 minuta, a zatim vraća prvih 10 prema tom pokazatelju. Sortiranje se izvodi ugrađenom metodom \texttt{sort} nad kopijom niza.
+
+\chapter{Prikaz rada aplikacije}
+\label{ch:prikaz-rada}
+
+Aplikacija omogućuje pokretanje analize kroz web sučelje i iz naredbenog retka. Oba načina rada koriste iste podatke o 569 NBA igrača iz sezone 2024./25. Nakon učitavanja podaci se provjeravaju, a korisnik bira analizu koju želi izvršiti. Promjeri primjene funkcija na statistica igrača predloženi su od stranice umjetne inteligencije čiji se razgovor može vidjeti na \cite{chatgptPrimjeri} ovom linku.
+
+\section{Pokretanje iz naredbenog retka}
+Naredba \texttt{npm start} otvara numerirani izbornik. Korisnik može unijeti broj ili naziv analize (u zagradi), pogledati rezultat i zatim odabrati sljedeću analizu. Analiza se može pokrenuti i izravno, na primjer naredbom \texttt{npm start -- pipe}. Naredba \texttt{npm start -- all} redom izvršava sve ponuđene analize.
+
+Za preglednost se kod većih rezultata prikazuje prvih 15 redaka uz podatak o ukupnom broju redaka. Brojevi u tablicama pokazuju se s najviše jednom decimalom. Izbornik uključuje osnovne funkcije \texttt{map}, \texttt{reduce} i \texttt{pipe}, izvedene funkcije \texttt{filter} i \texttt{groupBy}, klasifikaciju strijelaca, pronalaženje igrača s manjom minutažom, obrambenu analizu, dodatne agregacije i cjeloviti izvještaj.
+
+\section{Primjeri rezultata}
+Primjer funkcije \texttt{map} izračunava poene na 36 minuta za svakog igrača. Za Shaija Gilgeous-Alexandera rezultat je 34,4 poena na 36 minuta. Primjer funkcije \texttt{reduce} zbraja sezonske vrijednosti svih 569 igrača: 280\,010 poena, 65\,312 asistencija i 108\,516 skokova.
+
+Primjer funkcije \texttt{pipe} najprije odabire igrače s najmanje 20 odigranih utakmica i 15 minuta po utakmici. Zatim izračunava poene na 36 minuta te prikazuje deset najbolje rangiranih igrača. Analiza pomoću funkcije \texttt{filter} izdvaja 46 igrača s najmanje 30 utakmica i 20 poena po utakmici. Funkcija \texttt{groupBy} raspoređuje igrače u 30 skupina prema njihovu posljednjem klubu u sezoni.
+
+Klasifikacija strijelaca obuhvaća 322 igrača koji zadovoljavaju uvjete za broj utakmica i minutažu. Uspoređuje njihove poene po utakmici i postotak stvarne šuterske učinkovitosti s prosjecima odabrane skupine. Analiza igrača s manjom minutažom pronalazi osam igrača koji zadovoljavaju zadane uvjete, dok obrambena analiza prikazuje deset igrača s najvećim zbrojem ukradenih lopti i blokada na 36 minuta.
+
+\section{Rad u web sučelju}
+Nakon preuzimanja projekta s GitHuba potrebno je otvoriti CMD u mapi projekta i instalirati ovisnosti naredbom \texttt{npm install}. Aplikacija se zatim pokreće naredbom \texttt{npm run dev}. U konzoli će se prikazati lokalna adresa koju treba otvoriti u pregledniku, najčešće \url{http://localhost:5173/}.
+
+U web-sučelju korisnik odabire analizu u bočnom izborniku i klikne gumb \textit{Pokreni analizu}. Rezultate može pretraživati i pregledavati po stranicama, a kartice \textit{Kod} i \textit{Koraci} prikazuju implementaciju i tijek odabrane analize.
+
+\chapter{Zaključak}
+\label{ch:zakljucak}
+
+U projektu su implementirane funkcije \texttt{map}, \texttt{reduce} i \texttt{pipe} te su na njihovoj osnovi izrađene funkcije \texttt{filter} i \texttt{groupBy}. Njihova primjena prikazana je analizom podataka o NBA igračima kroz izračun statistika, grupiranje, rangiranje i klasifikaciju. Analize se mogu pokrenuti u web-sučelju ili iz naredbenog retka, a ispravnost osnovnih funkcija provjerena je automatskim testovima.
+
+Rad je pokazao da se složeniji postupci mogu sastaviti od manjih funkcija čiji su ulazi i rezultati jasno određeni. Takva organizacija olakšava ponovno korištenje funkcija i praćenje tijeka analize. Rezultate ipak treba tumačiti u okviru korištenih podataka i odabranih pragova. Na primjer statistika preračunata na 36 minuta ne jamči da bi igrač zadržao isti učinak uz veću minutažu, odnosno da odeđena statistika linearno raste sa povećanjem minutaže.
+
+% Privremeno prikazuje pripremljene izvore i dok poglavlja nemaju tekst.
+% Nakon unosa teksta ukloniti nocite: tada se ispisuju samo citirani izvori.
+\nocite{hughes1989functional,hutton1999fold,foiFunkcijskoJavaScript,mdnFunctions,mdnMap,mdnReduce,nbaDataArchive,nbaGlossary}
+\makebackmatter
+\end{document}

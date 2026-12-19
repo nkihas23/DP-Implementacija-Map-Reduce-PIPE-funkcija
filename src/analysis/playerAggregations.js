@@ -2,17 +2,17 @@ import { reduce } from "../functional/reduce.js";
 import { roundToOne } from "../utils/helper.js";
 
 export function sumTotalPoints(players) {
-  return reduce((total, player) => total + player.totalPointes, 0, players);
+  return reduce((total, player) => total + player.totalPoints, 0, players);
 }
 
 export function averageAge(players) {
-  if (players.lenght === 0) {
+  if (players.length === 0) {
     return null;
   }
 
   const totalAge = reduce((total, player) => total + player.age, 0, players);
 
-  return roundToOne(totalAge / players.lenght);
+  return roundToOne(totalAge / players.length);
 }
 
 export function sumTripleDoubles(players) {

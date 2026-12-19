@@ -2,3 +2,24 @@ node_modules/
 dist/
 coverage/
 *.log
+# LaTeX build artifacts in docs
+/docs/**/*.aux
+/docs/**/*.bcf
+/docs/**/*.bbl
+/docs/**/*.blg
+/docs/**/*.fdb_latexmk
+/docs/**/*.fls
+/docs/**/*.out
+/docs/**/*.run.xml
+/docs/**/*.synctex
+/docs/**/*.synctex.gz
+/docs/**/*.toc
+/docs/**/*.lof
+/docs/**/*.lot
+/docs/**/*.lol
+/docs/**/*.loa
+/docs/**/*.dvi
+/docs/**/*.xdv
+/docs/**/*.minted
+/docs/**/_minted*/
+/docs/*.pdf
