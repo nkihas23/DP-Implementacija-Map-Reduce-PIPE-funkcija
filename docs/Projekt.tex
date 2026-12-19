@@ -219,8 +219,66 @@ Rezultati analize ovise o odabranim podacima i pragovima filtriranja pa promjena
 \chapter{Opis implementacije}
 \label{ch:implementacija}
 
+\section{Organizacija sustava}
+Sustav je implementiran u JavaScriptu i podijeljen na funkcijsku biblioteku, analitičke module, pomoćne funkcije i korisničko sučelje koje je opcionalno (sve funkcije mogu se isprobati preko naredbenog retka). Takva organizacija omogućuje korištenje istih operacija u različitim analizama te odvaja izračune od prikaza rezultata.
+
+Mapa \texttt{src/functional} sadrži vlastite implementacija osnovnih i izvedenih funkcija. U mapi \texttt{src/analysis} nalaze se postupci obrade NBA statistika, dok \texttt{src/utils} sadrži učitavanje, validaciju i pomoćne izračune. Korisničko sučelje smješteno je u \texttt{src/ui}, a njegov izgled definiran je u \texttt{src/styles/main.css}.
+
+Web-aplikacija koristi Vite za razvojni poslužitelj i izgradnju, dok je izgled oblikovan pomoću Tailwinda. Analize se izvršavaju u pregledniku nad lokalno uključenim skupom podataka, bez zasebnog aplikacijskog poslužitelja.
+
+\section{Funkcijska biblioteka}
+Funkcija \texttt{map} prima funkciju transformacije i ulazni niz. Nakon provjere argumenata petljom prolazi kroz elemente, primjenjuje transformaciju i rezultate dodaje u novi niz. Izvorni niz ostaje nepromijenjen.
+
+Funkcija \texttt{reduce} prima funkciju obrade, početnu vrijednost akumulatora i niz. Akumulator se inicijalizira početnom vrijednošću, a zatim se ažurira obradom svakog elementa s lijeva na desno. Za prazan niz vraća se početna vrijednost.
+
+Funkcija \texttt{pipe} prima proizvoljan broj funkcija pomoću JavaScriptova operatora proširivanja \texttt{...functions}. Taj operator omogućuje da se svi proslijeđeni argumenti prikupe u jedan niz pa korisnik pri pozivu može navesti onoliko funkcija koliko analiza zahtijeva. \texttt{pipe} zatim vraća novu funkciju koja redom poziva svaku od njih i rezultat prethodne predaje sljedećoj.
+
+Na temelju vlastite \texttt{reduce} implementacije implementirane su funkcije \texttt{filter} i \texttt{groupBy}. Funkcija \texttt{filter} dodaje element u izlazni niz ako zadovoljava predikat (uvjet). Funkcija \texttt{groupBy} određuje ključ svakog elementa i smješta ga u odgovarajuću grupu. Grupe se čuvaju u objektu bez prototipa, čime se izbjegavaju sukobi naziva grupa s naslijeđenim svojstvima objekta.
+
+Provjere osnovnih argumenata izdvojene su u \texttt{assertions.js}. Time se ista pravila provjere funkcija i nizova koriste na više mjesta.
+
+\section{Testiranje}
+Za funkcije \texttt{map}, \texttt{reduce} i \texttt{pipe} izrađeni su automatski testovi smješteni u mapi \texttt{tests}. Testove je izravno u projektnom kodu izradio Codex AI, stoga za taj dio rada ne postoji zaseban razgovor koji bi se mogao navesti kao izvor. Nakon preuzimanja projekta i instalacije ovisnosti naredbom \texttt{npm install}, testovi se pokreću iz mape projekta naredbom \texttt{npm test}. Trenutačni skup sadrži 61 test i svi prolaze.
+
+\section{Podaci i validacija}
+Ulazni skup nalazi se u datoteci \texttt{nba\_players\_2024\_25.json} i sadrži 569 zapisa igrača iz regularne NBA sezone 2024./25. Podaci su pripremljeni iz javne arhive NBA statistika \cite{nbaDataArchive}. Svaki zapis uključuje identifikator, ime, posljednji klub u sezoni, broj utakmica te osnovne i napredne statistike.
+
+Konzolna aplikacija učitava datoteku pomoću funkcije \texttt{loadData}, koja čita tekst, pretvara ga u JavaScript podatke i provjerava predstavlja li rezultat niz. Web aplikacija taj JSON unosi preko Vite-a.
+
+Prije analize poziva se \texttt{validatePlayers} koja provjerava strukturu zapisa, jedinstvenost identifikatora, prisutnost imena i kluba te valjanost brojčanih polja. Postoci se provjeravaju na skali od 0 do 100, dok se za statistike koje smije biti negativne provjerava jesu li konačni brojevi. Neispravan zapis prekida obradu i uzrokuje poruku o pogrešci.
+
+\section{Analitički moduli}
+Modul \texttt{playersTransformation.js} sadrži izdvajanje imena, osnovnih statistika i izračun izvedenih pokazatelja korištenjem funkcije \texttt{map}. Među njima su procjena ukupnih minuta, statistike na 36 minuta i udio pokušaja šuta za 3 poena.
+
+Modul \texttt{playerAnalysis.js} povezuje odabir igrača, pripremu profila i sastavljanje izvještaja korištenjem funkcije \texttt{reduce}. Sadrži funkciju \texttt{findLeader}, koja pomoću redukcije pronalazi igrača s najvećom ili najmanjom vrijednošću odabranog atributa, te sažetke odabranih igrača i grupa.
+
+Složeniji postupci smješteni su u \texttt{playerPipelines.js}. Složeniji postupci se misli na više spojnih \texttt{map} i \texttt{reduce} funkcija u jednu \texttt{pipe} funkciju. Klasifikacije strijelaca najprije odabire igrače s najmanje 30 utakmica i 15 minuta po utakmici. Zatim računa prosječni PPG i TS\%, dodjeljuje kategoriju svakom igraču te priprema grupne rezultate.
+
+Postupak traženja skrivenih talenata odabire igrače s najmanje 30 utakmica i minutažom između 10 i 20 minuta. Nakon preračunavanja statistika na 36 minuta zadržava igrače s najmanje 20 poena na 36 minuta i izdvaja do 10 najbolje rangiranih.
+
+Analiza najboljeg obrambenog igrača prvo filtrira sve igrače s najmanje 40 utakmica i 15 minuta po utakmici. Za svakog računa zbroj ukradenih lopti i blokada na 36 minuta, a zatim vraća prvih 10 prema tom pokazatelju. Sortiranje se izvodi ugrađenom metodom \texttt{sort} nad kopijom niza.
+
 \chapter{Prikaz rada aplikacije}
 \label{ch:prikaz-rada}
+
+Aplikacija omogućuje pokretanje analize kroz web sučelje i iz naredbenog retka. Oba načina rada koriste iste podatke o 569 NBA igrača iz sezone 2024./25. Nakon učitavanja podaci se provjeravaju, a korisnik bira analizu koju želi izvršiti. Promjeri primjene funkcija na statistica igrača predloženi su od stranice umjetne inteligencije čiji se razgovor može vidjeti na \cite{chatgptPrimjeri} ovom linku.
+
+\section{Pokretanje iz naredbenog retka}
+Naredba \texttt{npm start} otvara numerirani izbornik. Korisnik može unijeti broj ili naziv analize (u zagradi), pogledati rezultat i zatim odabrati sljedeću analizu. Analiza se može pokrenuti i izravno, na primjer naredbom \texttt{npm start -- pipe}. Naredba \texttt{npm start -- all} redom izvršava sve ponuđene analize.
+
+Za preglednost se kod većih rezultata prikazuje prvih 15 redaka uz podatak o ukupnom broju redaka. Brojevi u tablicama pokazuju se s najviše jednom decimalom. Izbornik uključuje osnovne funkcije \texttt{map}, \texttt{reduce} i \texttt{pipe}, izvedene funkcije \texttt{filter} i \texttt{groupBy}, klasifikaciju strijelaca, pronalaženje igrača s manjom minutažom, obrambenu analizu, dodatne agregacije i cjeloviti izvještaj.
+
+\section{Primjeri rezultata}
+Primjer funkcije \texttt{map} izračunava poene na 36 minuta za svakog igrača. Za Shaija Gilgeous-Alexandera rezultat je 34,4 poena na 36 minuta. Primjer funkcije \texttt{reduce} zbraja sezonske vrijednosti svih 569 igrača: 280\,010 poena, 65\,312 asistencija i 108\,516 skokova.
+
+Primjer funkcije \texttt{pipe} najprije odabire igrače s najmanje 20 odigranih utakmica i 15 minuta po utakmici. Zatim izračunava poene na 36 minuta te prikazuje deset najbolje rangiranih igrača. Analiza pomoću funkcije \texttt{filter} izdvaja 46 igrača s najmanje 30 utakmica i 20 poena po utakmici. Funkcija \texttt{groupBy} raspoređuje igrače u 30 skupina prema njihovu posljednjem klubu u sezoni.
+
+Klasifikacija strijelaca obuhvaća 322 igrača koji zadovoljavaju uvjete za broj utakmica i minutažu. Uspoređuje njihove poene po utakmici i postotak stvarne šuterske učinkovitosti s prosjecima odabrane skupine. Analiza igrača s manjom minutažom pronalazi osam igrača koji zadovoljavaju zadane uvjete, dok obrambena analiza prikazuje deset igrača s najvećim zbrojem ukradenih lopti i blokada na 36 minuta.
+
+\section{Rad u web sučelju}
+Nakon preuzimanja projekta s GitHuba potrebno je otvoriti CMD u mapi projekta i instalirati ovisnosti naredbom \texttt{npm install}. Aplikacija se zatim pokreće naredbom \texttt{npm run dev}. U konzoli će se prikazati lokalna adresa koju treba otvoriti u pregledniku, najčešće \url{http://localhost:5173/}.
+
+U web-sučelju korisnik odabire analizu u bočnom izborniku i klikne gumb \textit{Pokreni analizu}. Rezultate može pretraživati i pregledavati po stranicama, a kartice \textit{Kod} i \textit{Koraci} prikazuju implementaciju i tijek odabrane analize.
 
 \chapter{Zaključak}
 \label{ch:zakljucak}
