@@ -283,6 +283,10 @@ U web-sučelju korisnik odabire analizu u bočnom izborniku i klikne gumb \texti
 \chapter{Zaključak}
 \label{ch:zakljucak}
 
+U projektu su implementirane funkcije \texttt{map}, \texttt{reduce} i \texttt{pipe} te su na njihovoj osnovi izrađene funkcije \texttt{filter} i \texttt{groupBy}. Njihova primjena prikazana je analizom podataka o NBA igračima kroz izračun statistika, grupiranje, rangiranje i klasifikaciju. Analize se mogu pokrenuti u web-sučelju ili iz naredbenog retka, a ispravnost osnovnih funkcija provjerena je automatskim testovima.
+
+Rad je pokazao da se složeniji postupci mogu sastaviti od manjih funkcija čiji su ulazi i rezultati jasno određeni. Takva organizacija olakšava ponovno korištenje funkcija i praćenje tijeka analize. Rezultate ipak treba tumačiti u okviru korištenih podataka i odabranih pragova. Na primjer statistika preračunata na 36 minuta ne jamči da bi igrač zadržao isti učinak uz veću minutažu, odnosno da odeđena statistika linearno raste sa povećanjem minutaže.
+
 % Privremeno prikazuje pripremljene izvore i dok poglavlja nemaju tekst.
 % Nakon unosa teksta ukloniti nocite: tada se ispisuju samo citirani izvori.
 \nocite{hughes1989functional,hutton1999fold,foiFunkcijskoJavaScript,mdnFunctions,mdnMap,mdnReduce,nbaDataArchive,nbaGlossary}
